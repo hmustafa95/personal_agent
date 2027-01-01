@@ -1,0 +1,8 @@
+python-dotenv
+pymupdf
+python-docx
+openai
+requests
+tavily
+sentence-transformers
+chromadb
