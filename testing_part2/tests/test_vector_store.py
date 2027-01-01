@@ -3,28 +3,26 @@ from rag.document_loader import load_document
 from rag.chunker import chunk_documents
 from rag.embeddings import EmbeddingModel
 from rag.vector_store import VectorStore
+from pathlib import Path
 
 # Initialize components
 embedding_model = EmbeddingModel()
 vector_store = VectorStore()
 
-# Load document
-documents = load_document(
-    "knowledge_base/raw/destinations/group-travel-infosheet-greece-leadership-exploration.pdf"
-)
+# Load documents
+for path in Path("knowledge_base/raw").rglob("*"):
+    if path.suffix.lower() not in {".pdf", ".docx", ".txt"}:
+        continue
 
-# Split into chunks
-chunks = chunk_documents(documents)
+    documents = load_document(str(path))
+    chunks = chunk_documents(documents)
+    if not chunks:
+        continue
 
-# Generate embeddings
-texts = [chunk["text"] for chunk in chunks]
-embeddings = embedding_model.embed_texts(texts)
-
-# Store everything in ChromaDB
-result = vector_store.add_chunks(chunks, embeddings)
-
-print(result)
-print("Total stored chunks:", vector_store.count())
+    embeddings = embedding_model.embed_texts(
+        [chunk["text"] for chunk in chunks]
+    )
+    print(vector_store.add_chunks(chunks, embeddings))
 
 # Test semantic search
 question = "What beach holidays are available in Greece?"
